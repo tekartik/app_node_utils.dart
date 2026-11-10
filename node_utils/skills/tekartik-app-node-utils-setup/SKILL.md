@@ -34,17 +34,18 @@ lives in the sibling packages `tekartik_app_node_build` and
 * Single import: `package:tekartik_app_node_utils/node_utils.dart`. It exports
   exactly three names: `console`, `platform` and `platformContext`. Everything
   else under `lib/src/` is private to the package; never import it.
-* The library is safe to import anywhere: the implementation is picked with a
-  conditional import (`dart.library.js_interop` -> node, `dart.library.io` ->
-  io, otherwise a stub). On the stub `platform` and `platformContext` throw
-  `UnsupportedError`, and `console` is a no-op sink.
+* The implementation is picked with a conditional import
+  (`dart.library.js_interop` -> node, `dart.library.io` -> io, otherwise a
+  stub where `platform` and `platformContext` throw `UnsupportedError` and
+  `console` is a no-op sink). A browser build gets the node implementation,
+  which needs `process`: node and the VM only.
 * `console.out` and `console.err` are `ConsoleSink`s (a `Sink<List<int>>` and
-  `StringSink`). Only `writeln()` is implemented on node, where it forwards to
-  `console.log` / `console.error`; `write`, `writeAll`, `writeCharCode` and
-  `add` are no-ops there. Always use `console.out.writeln(...)` /
-  `console.err.writeln(...)` and build the whole line yourself.
-* On io, `console` writes to `stdout` / `stderr` and every `StringSink` method
-  works, but do not rely on that in shared code.
+  `StringSink`). On node `writeln()` forwards to `console.log` /
+  `console.error`; `write`, `writeAll`, `writeCharCode` and `add` write to
+  `process.stdout` / `process.stderr` without a new line. On io every method
+  writes to `stdout` / `stderr`. End a line with `writeln`.
+* Never print the whole `platform.environment` (secrets of the session):
+  print the keys you need or its length.
 * `print()` also works on node (dart2js maps it to `console.log`), but it does
   not give you a stderr channel: use `console.err` for errors.
 * `platform.environment` is a `Map<String, String>`: `process.env` on node,
@@ -89,7 +90,7 @@ lives in the sibling packages `tekartik_app_node_build` and
 
 ## Examples
 
-### Node entry point printing the environment
+### Node entry point
 
 ```dart
 import 'package:tekartik_app_node_utils/node_utils.dart';
@@ -169,8 +170,8 @@ Future<void> main() async {
 
 ## Common mistakes
 
-* Using `console.out.write(...)` or `writeAll(...)` and seeing nothing on node:
-  only `writeln` is implemented there.
+* Printing `platform.environment` as a whole (in a test or a debug line): it
+  dumps every key and token of the session.
 * Importing `package:tekartik_app_node_utils/src/console/console.dart` or
   `src/node.dart` directly instead of `node_utils.dart`.
 * Expecting `platformContext.browser` to be non-null: this package targets node
