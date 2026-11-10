@@ -10,7 +10,10 @@ Future main(List<String> arguments) async {
   mainMenuConsole(arguments, menuAppContent);
 }
 
-/// gcf Menu
+/// Declares one `target ...` menu per builder of [builders] (labelled with
+/// its `target`, else `<projectId> - <srcDir>`), each holding
+/// [gcfMenuAppBuilderContent]; without [builders], the items of a single
+/// `GcfNodeAppBuilder(options: options)` inline.
 void gcfMenuAppContent({
   List<GcfNodeAppBuilder>? builders,
   GcfNodeAppOptions? options,
@@ -31,7 +34,10 @@ void gcfMenuAppContent({
   }
 }
 
-/// gcf build menu
+/// Declares the items of the functions [builder]: an `npm` menu (install,
+/// upgrade firebase-functions / firebase-admin) and a `gcf_build` menu
+/// (build, serve, serveFunctions, clean, build & serve, deploy, a `setup
+/// once` artifacts cleanup policy).
 void gcfMenuAppBuilderContent({required GcfNodeAppBuilder builder}) {
   menu('npm', () {
     item('npm install', () async {
@@ -92,7 +98,13 @@ void gcfMenuAppBuilderContent({required GcfNodeAppBuilder builder}) {
   });
 }
 
-/// node build menu
+/// Declares a `node_build` menu around a [NodeAppBuilder] of [options]:
+/// `build`, `run`, `clean` and `build & run`.
+///
+/// `build` and `build & run` are the legacy build_runner build of
+/// [NodeAppOptions.srcDir] (a `build.yaml` needed) and always deploy
+/// `main.dart` as `deploy/index.js`, [NodeAppOptions.srcFile] ignored; `run`
+/// copies and runs `deploy/<srcFile>.js`.
 void nodeMenuAppContent({required NodeAppOptions options}) {
   var builder = NodeAppBuilder(options: options);
 
@@ -115,7 +127,9 @@ void nodeMenuAppContent({required NodeAppOptions options}) {
   });
 }
 
-/// menu
+/// Declares a `pub` menu for the package at [path]: list sub projects,
+/// `run_ci`, `run_ci (node)`, `pub_get` and `pub_upgrade` (what the `nbm`
+/// command shows).
 void menuAppContent({String path = '.'}) {
   Map pubspec;
   var checkPubspec = () async {

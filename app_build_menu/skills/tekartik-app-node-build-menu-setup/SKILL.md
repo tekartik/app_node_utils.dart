@@ -27,8 +27,8 @@ targets. It is `dart:io` tooling: `tool/` and `bin/` only.
       git:
         url: https://github.com/tekartik/app_node_utils.dart
         path: app_build_menu
-      version: '>=0.3.0'
-    # Needed direct dependencies of the app itself
+    # Needed direct dependencies of the app itself (the build_runner build
+    # of the node_build build and build & run items)
     build_runner:
     build_web_compilers:
   ```
@@ -50,6 +50,9 @@ targets. It is `dart:io` tooling: `tool/` and `bin/` only.
   submenu with `build`, `run`, `clean` and `build & run` around a
   `NodeAppBuilder`. `options` is required (use `NodeAppOptions()` for the
   defaults `packageTop: '.'`, `srcDir: 'bin'`, `deployDir: 'deploy'`).
+  `build` and `build & run` are the legacy build_runner build of `srcDir`
+  and always deploy `main.dart` as `deploy/index.js` (`srcFile` ignored);
+  `run` copies and runs `deploy/<srcFile>.js`.
 * `gcfMenuAppContent(builders: [...])` declares one `target ...` submenu per
   `GcfNodeAppBuilder`, labelled with the builder's `target` when set, otherwise
   `<projectId> - <srcDir>`. Called with `options:` (and no `builders:`) it
@@ -189,6 +192,13 @@ Future<void> main(List<String> args) async {
 ```
 
 ## Common mistakes
+
+* A `NodeAppOptions(srcFile: 'server.dart')` in `nodeMenuAppContent`: the
+  `build & run` item still runs `bin/main.dart` (or fails without one); write
+  a script calling `NodeAppBuilder(options: options).compileAndRun()`.
+* Expecting `serveFunctions` to stay local: the emulator runs on the real
+  `projectId`, a function reaches the services that are not emulated in
+  production.
 
 * Making the `mainMenuConsole` callback `async`: only `item`/`enter` bodies
   may be futures.
