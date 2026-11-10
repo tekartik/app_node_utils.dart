@@ -69,7 +69,8 @@ see [tekartik-app-node-build-gcf](../tekartik-app-node-build-gcf/SKILL.md).
     has a `package.json` but no `node_modules`.
   - `compileAndRun({runOptions})` is the usual one-shot for `tool/`.
   - `copyToDeploy({basename})` and `clean()` (deletes `build/` and
-    `deploy/index.js`) round it out.
+    `deploy/index.js`, not the `deploy/main.js` that `compile()` writes for
+    the default `srcFile`) round it out.
   - `build()` and `buildAndRun()` still exist but go through `build_runner`
     and are documented as superseded by `compile()` / `compileAndRun()`.
 * `NodeAppRunOptions({required Stream<List<int>>? stdin})` is the only run

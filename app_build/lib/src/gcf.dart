@@ -218,7 +218,10 @@ Future<void> gcfNodePackageDeployFunctions(
   );
 }
 
-/// Serve functions.
+/// Serve functions: `firebase emulators:start --only functions[:name,...]`
+/// in the deploy directory.
+///
+/// [port] is not used, see [gcfNodePackageServeFunctionsCommand].
 Future<void> gcfNodePackageServeFunctions(
   String path, {
   String deployDirectory = 'deploy',
@@ -345,15 +348,11 @@ class GcfNodeAppBuilder implements CommonAppBuilder {
     );
   }
 
-  /// Builds the package and immediately starts the Firebase emulator.
+  /// Builds the package ([build]: the version file, then
+  /// [GcfNodeAppOptions.srcFile]) and serves it ([serve], `firebase serve`).
   Future<void> buildAndServe() async {
-    await gcfNodePackageBuildAndServe(
-      options.packageTop,
-      directory: options.srcDir,
-      deployDirectory: options.deployDir,
-      projectId: options.projectId,
-      port: options.port,
-    );
+    await build();
+    await serve();
   }
 
   /// Builds the package and serves only the configured functions.

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:path/path.dart';
 import 'package:process_run/shell.dart';
 
-/// true if flutter is supported
+/// True when `node` is on the PATH.
 final isNodeSupported = whichSync('node') != null;
 
 /// Install node modules for test.

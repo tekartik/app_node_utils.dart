@@ -27,6 +27,12 @@ void main() {
         ),
         'firebase --project my_prj emulators:start --only functions:function1,functions:function2',
       );
+      // `firebase emulators:start` has no port option (`firebase.json`
+      // `emulators.functions.port` sets it): `-p` would fail the command.
+      expect(
+        gcfNodePackageServeFunctionsCommand(port: 5001),
+        'firebase emulators:start --only functions',
+      );
     });
     test('gcfNodePackageDeployFunctionsCommand', () {
       expect(

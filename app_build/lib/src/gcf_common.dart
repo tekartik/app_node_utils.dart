@@ -2,6 +2,10 @@ import 'build_common.dart';
 
 /// Serve functions.
 /// Builds the Firebase emulators command used to serve selected functions.
+///
+/// [port] is not used: `firebase emulators:start` has no port option, the
+/// functions emulator listens on the `emulators.functions.port` of
+/// `firebase.json` (5001 by default).
 String gcfNodePackageServeFunctionsCommand({
   String deployDirectory = 'deploy',
   String? projectId,
@@ -9,8 +13,7 @@ String gcfNodePackageServeFunctionsCommand({
   int? port,
 }) {
   return 'firebase${gcfNodePackageFirebaseArgProjectId(projectId)} emulators:start'
-      ' --only ${functions == null ? 'functions' : functions.map((e) => 'functions:$e').join(',')}'
-      '${port == null ? '' : ' -p $port'}';
+      ' --only ${functions == null ? 'functions' : functions.map((e) => 'functions:$e').join(',')}';
 }
 
 /// Builds the Firebase deploy command used to deploy selected functions.
@@ -45,7 +48,12 @@ class GcfNodeAppOptions extends NodeAppOptions {
   /// Restricts operations to the listed function names.
   final List<String>? functions;
 
-  /// Optional IP port (5001)
+  /// Optional IP port of `firebase serve` (`GcfNodeAppBuilder.serve`,
+  /// `-p`, 5000 by default).
+  ///
+  /// The functions emulator (`GcfNodeAppBuilder.serveFunctions`) ignores
+  /// it: its port is the `emulators.functions.port` of `firebase.json`
+  /// (5001 by default), `firebase emulators:start` has no port option.
   final int? port;
 
   /// Optional region for setting artifact policy

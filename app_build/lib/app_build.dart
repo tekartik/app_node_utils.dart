@@ -1,6 +1,11 @@
-/// Support for doing something awesome.
+/// Building Dart code compiled to Node.js, from `tool/` scripts (Dart VM):
+/// [NodeAppBuilder] compiles an entry point with dart2js, copies it to a
+/// deploy folder and runs it with `node`; the `nodePackage*` functions do the
+/// same on any package path, `nodePackageRunCi` runs the CI of a node package
+/// and `nodePackageNpmCheck` checks its npm dependencies.
 ///
-/// More dartdocs go here.
+/// Firebase functions are in `gcf_build.dart`, Aliyun Function Compute in
+/// `afc_build.dart`.
 library;
 
 export 'package:tekartik_build_node/build_node.dart'
@@ -29,5 +34,3 @@ export 'src/npm_check.dart'
         nodePackageNpmInstallIfNeeded;
 export 'src/run.dart' show nodeBuild, nodeRun, nodeBuildAndRun, nodeRunTest;
 export 'src/run_options.dart' show NodeAppRunOptions;
-
-// TODO: Export any libraries intended for clients of this package.

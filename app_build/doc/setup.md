@@ -10,10 +10,9 @@
         git:
           url: https://github.com/tekartik/app_node_utils.dart
           path: app_build
-          ref: dart3a
-        version: '>=0.1.0'
     
-      # Needed direct dependencies
+      # Needed direct dependencies of the legacy build_runner build
+      # (build(), nodeBuild()), not of compile()
       build_runner:
       build_web_compilers:
     ```

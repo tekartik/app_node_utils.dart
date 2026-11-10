@@ -50,15 +50,21 @@ The plain node-app build (no Firebase) is covered by
   functions, region})` extends `NodeAppOptions`: `packageTop` defaults to `'.'`,
   `deployDir` to `'deploy'`, `srcDir` to `'bin'`, `srcFile` to `main.dart`.
   `functions` restricts every serve/deploy to those function names, `port` is
-  the emulator port. `copyWith(...)` derives a dev/prod variant.
+  the `firebase serve` port (`serve()`, `-p`): the functions emulator
+  (`serveFunctions()`) listens on the `emulators.functions.port` of
+  `firebase.json` (5001 by default), `firebase emulators:start` has no port
+  option. `srcFile` is a file of `srcDir`, not a sub folder path.
+  `copyWith(...)` derives a dev/prod variant.
   Without options the builder uses `getDefaultProjectId()`, which reads the
   `TEKARTIK_FIREBASE_PROJECT_ID` environment variable and falls back to
   `'-unset-project-id-'`.
 * Builder methods: `build()` (compile + copy to `deploy/functions/index.js`,
-  generating the version file first when the project has one),
+  regenerating the `lib/src/version.dart` first when the project has a
+  generated one),
   `copyToDeploy()`, `serveFunctions({functions})` (`firebase emulators:start
   --only functions:<name>`), `serve()` (legacy `firebase serve`),
-  `buildAndServe()`, `buildAndServeFunctions({functions})`,
+  `buildAndServe()` (`build()` then `serve()`),
+  `buildAndServeFunctions({functions})` (`build()` then `serveFunctions()`),
   `deployFunctions({functions, force})` (`firebase deploy --only functions`),
   `buildAndDeployFunctions({functions, force})`, `clean()`, `npmInstall()`,
   `npmCheck(...)`, `npmInstallIfNeeded(...)`, `npmUpgrade()` (firebase-functions
@@ -73,7 +79,8 @@ The plain node-app build (no Firebase) is covered by
   `gcfNodePackageBuild(path, directory: 'bin', deployDirectory: 'deploy',
   srcFile: , debug: )`, `gcfNodePackageCopyToDeploy(path, ...)`,
   `gcfNodePackageServeFunctions(path, deployDirectory: , projectId: ,
-  functions: , port: )`, `gcfNodePackageDeployFunctions(path, ...)`,
+  functions: )` (its `port:` is not used, see above),
+  `gcfNodePackageDeployFunctions(path, ...)`,
   `gcfNodePackageBuildAndServe(path, ...)`, `gcfNodePackageServe(path,
   directory: 'deploy', projectId: , port: )`, `gcfNodePackageNpmInstall(path,
   force: , deployDirectory: )`, `gcfNodePackageFunctionsPath(path,
@@ -119,7 +126,6 @@ var builder = GcfNodeAppBuilder(
     packageTop: '.',
     srcDir: 'bin',
     srcFile: 'main.dart',
-    port: 5001,
   ),
 );
 
@@ -160,7 +166,7 @@ Future<void> main() async {
   var path = 'packages/my_functions';
   await gcfNodePackageBuild(path, directory: 'bin', srcFile: 'main.dart');
   await gcfNodePackageNpmInstallIfNeeded(path);
-  await gcfNodePackageServeFunctions(path, projectId: 'my-project-dev', port: 5001);
+  await gcfNodePackageServeFunctions(path, projectId: 'my-project-dev');
 }
 ```
 
