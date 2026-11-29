@@ -79,11 +79,11 @@ void gcfMenuAppBuilderContent({required GcfNodeAppBuilder builder}) {
     });
 
     item('deployFunctions', () async {
-      await builder.deployFunctions();
+      await builder.deployFunctions(npmInstall: true);
     });
 
     item('build and deploy functions', () async {
-      await builder.buildAndDeployFunctions();
+      await builder.buildAndDeployFunctions(npmInstall: true);
     });
 
     menu('setup once', () {

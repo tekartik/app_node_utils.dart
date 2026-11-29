@@ -63,7 +63,9 @@ targets. It is `dart:io` tooling: `tool/` and `bin/` only.
   `npm upgrade firebase-functions`, `npm upgrade firebase-admin`) and a
   `gcf_build` submenu (`build`, `serve`, `serveFunctions`, `clean`,
   `build & serve`, `build & serve functions`, `deployFunctions`,
-  `build and deploy functions`, and a `setup once` item running
+  `build and deploy functions` (both deploy items install the npm
+  dependencies of the deploy folder first when missing or out of date,
+  `npmInstall: true`), and a `setup once` item running
   `firebase functions:artifacts:setpolicy --days 7`, which uses
   `options.region` when set).
 * `menuAppContent({path = '.'})` adds an unrelated `pub` submenu for the
