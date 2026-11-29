@@ -374,21 +374,48 @@ class GcfNodeAppBuilder implements CommonAppBuilder {
   /// Builds the package and deploys the configured functions.
   ///
   /// [force] adds `--force` to the deploy command (see
-  /// [gcfNodePackageDeployFunctionsCommand]).
+  /// [gcfNodePackageDeployFunctionsCommand]), [npmInstall] installs the npm
+  /// dependencies first when needed (see [deployFunctions]).
   Future<void> buildAndDeployFunctions({
     List<String>? functions,
     bool? force,
+    bool npmInstall = false,
   }) async {
     await build();
 
-    await deployFunctions(functions: functions, force: force);
+    await deployFunctions(
+      functions: functions,
+      force: force,
+      npmInstall: npmInstall,
+    );
   }
 
   /// Deploys the configured functions with the Firebase CLI.
   ///
   /// [force] adds `--force`: the functions no longer in the deploy folder are
   /// deleted and the runtime upgrade checks bypassed without confirmation.
-  Future<void> deployFunctions({List<String>? functions, bool? force}) async {
+  ///
+  /// [npmInstall] first runs [npmInstallIfNeeded]: `npm install` in the
+  /// functions folder when its dependencies are missing or not up to date
+  /// with its `package.json`. Without them the Firebase CLI fails ("Couldn't
+  /// find firebase-functions package"), as from a fresh clone, where
+  /// `node_modules` is git ignored. Throws a [StateError] when they are still
+  /// not up to date after it, nothing being deployed.
+  Future<void> deployFunctions({
+    List<String>? functions,
+    bool? force,
+    bool npmInstall = false,
+  }) async {
+    if (npmInstall) {
+      var result = await npmInstallIfNeeded();
+      if (!result.isOk) {
+        throw StateError(
+          'npm dependencies not up to date in '
+          '${gcfNodePackageFunctionsPath(options.packageTop, deployDirectory: options.deployDir)}: '
+          '$result',
+        );
+      }
+    }
     await gcfNodePackageDeployFunctions(
       options.packageTop,
       projectId: options.projectId,

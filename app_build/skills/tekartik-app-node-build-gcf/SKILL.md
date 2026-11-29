@@ -65,13 +65,18 @@ The plain node-app build (no Firebase) is covered by
   --only functions:<name>`), `serve()` (legacy `firebase serve`),
   `buildAndServe()` (`build()` then `serve()`),
   `buildAndServeFunctions({functions})` (`build()` then `serveFunctions()`),
-  `deployFunctions({functions, force})` (`firebase deploy --only functions`),
-  `buildAndDeployFunctions({functions, force})`, `clean()`, `npmInstall()`,
+  `deployFunctions({functions, force, npmInstall})` (`firebase deploy --only
+  functions`), `buildAndDeployFunctions({functions, force, npmInstall})`,
+  `clean()`, `npmInstall()`,
   `npmCheck(...)`, `npmInstallIfNeeded(...)`, `npmUpgrade()` (firebase-functions
   latest), `npmUpgradeFirebaseAdmin()`, plus `deployFullPath` and `path`.
   `force: true` on a deploy adds `--force`: functions missing from the deploy
   folder are deleted and runtime upgrade prompts are skipped - use it only in
-  an unattended script.
+  an unattended script. `npmInstall: true` on a deploy runs
+  `npmInstallIfNeeded()` first (`npm install` in `deploy/functions` when its
+  `node_modules`, git ignored, is missing or not up to date: from a fresh
+  clone the Firebase CLI otherwise fails, "Couldn't find firebase-functions
+  package"); off by default.
 * `generateVersion()`, `generateVersionIfNeeded()` and `bumpVersion(patch: ,
   minor: , major: )` come from `CommonAppBuilderExt` and work on any
   `GcfNodeAppBuilder`.

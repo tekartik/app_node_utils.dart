@@ -115,6 +115,10 @@ target the generated `deploy/functions` package.
   `<deployDir>/functions/index.js`), nothing else of the deploy folder.
 * `deployFunctions(force: true)` adds `--force`: the functions no longer in
   the deploy folder are deleted without confirmation.
+* The `node_modules` of `deploy/functions` is git ignored: from a fresh clone
+  the deploy fails ("Couldn't find firebase-functions package") until
+  `npm install` runs there. `deployFunctions(npmInstall: true)` (and
+  `buildAndDeployFunctions`) runs `npmInstallIfNeeded()` first.
 * Without options, `GcfNodeAppBuilder` uses the `TEKARTIK_FIREBASE_PROJECT_ID`
   environment variable (`getDefaultProjectId()`), `-unset-project-id-` when it
   is not set.
